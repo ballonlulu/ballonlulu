@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>라이브 쇼핑 시스템</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 30px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center;
+        }
+        .app-title { font-size: 2.5em; color: #333; margin-bottom: 10px; }
+        .app-subtitle { color: #666; font-size: 1.1em; margin-bottom: 20px; }
+        .login-form { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            max-width: 400px; 
+            margin: 0 auto;
+        }
+        .tabs { 
+            background: white; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+        }
+        .tab-nav { 
+            display: flex; 
+            background: #f8f9fa; 
+            flex-wrap: wrap;
+        }
+        .tab-btn { 
+            flex: 1; 
+            padding: 15px 20px; 
+            border: none; 
+            background: none; 
+            cursor: pointer; 
+            font-weight: 500; 
+            color: #666; 
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+        .tab-btn.active { background: #007bff; color: white; }
+        .tab-content { 
+            padding: 30px; 
+            min-height: 500px; 
+        }
+        .search-box { 
+            width: 100%; 
+            max-width: 400px; 
+            padding: 12px 20px; 
+            border: 2px solid #ddd; 
+            border-radius: 25px; 
+            font-size: 16px; 
+            margin-bottom: 20px; 
+        }
+        .search-box:focus { outline: none; border-color: #007bff; }
+        .btn { 
+            padding: 12px 24px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 500; 
+            transition: all 0.3s; 
+            margin: 5px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-warning { background: #ffc107; color: #212529; }
+        .btn-info { background: #17a2b8; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .table th, .table td { 
+            padding: 12px; 
+            text-align: left; 
+            border-bottom: 1px solid #ddd; 
+        }
+        .table th { background: #f8f9fa; font-weight: 600; }
+        .table tr:hover { background: #f8f9fa; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: 500; 
+        }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+        }
+        .modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 1000; 
+        }
+        .modal.show { display: flex; }
+        .modal-content { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            width: 90%; 
+            max-width: 500px; 
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .status-confirmed { color: #28a745; font-weight: bold; }
+        .status-pending { color: #ffc107; font-weight: bold; }
+        .status-shipped { color: #17a2b8; font-weight: bold; }
+        .status-delivered { color: #6f42c1; font-weight: bold; }
+        .status-cancelled { color: #dc3545; font-weight: bold; }
+        .alert { 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            border-radius: 8px; 
+        }
+        .alert-info { 
+            background: #d1ecf1; 
+            color: #0c5460; 
+            border: 1px solid #bee5eb; 
+        }
+        .alert-success { 
+            background: #d4edda; 
+            color: #155724; 
+            border: 1px solid #c3e6cb; 
+        }
+        .alert-warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border: 1px solid #ffeaa7; 
+        }
+        .grid { 
+            display: grid; 
+            gap: 20px; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+        .card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            border: 1px solid #eee; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .card.low-stock { border-color: #dc3545; background: #fff5f5; }
+        .text-center { text-align: center; }
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .justify-between { justify-content: space-between; }
+        .align-center { align-items: center; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-10 { margin-top: 10px; }
+        .live-status { 
+            display: inline-block; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            font-weight: bold; 
+            font-size: 14px;
+        }
+        .live-on { background: #28a745; color: white; }
+        .live-off { background: #dc3545; color: white; }
+        .countdown { 
+            background: #ffc107; 
+            color: #212529; 
+            padding: 10px; 
+            border-radius: 8px; 
+            text-align: center; 
+            font-weight: bold;
+        }
+        .cart-item { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 10px; 
+            border: 1px solid #ddd;
+        }
+        .order-summary { 
+            background: #e9ecef; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0;
+        }
+        .payment-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .shipping-settings {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .tab-nav { flex-direction: column; }
+            .search-box { width: 100%; }
+            .table { font-size: 14px; }
+            .table th, .table td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 로그인 화면 -->
+        <div id="loginScreen" class="header">
+            <h1 class="app-title">🛍️ 라이브 쇼핑 시스템</h1>
+            <p class="app-subtitle">실시간 주문·재고·고객 통합 관리</p>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label>모드 선택</label>
+                    <select id="userMode">
+                        <option value="customer">고객</option>
+                        <option value="admin">관리자</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>이름</label>
+                    <input type="text" id="userName" placeholder="이름을 입력하세요">
+                </div>
+                <div class="form-group" id="phoneGroup">
+                    <label>연락처</label>
+                    <input type="text" id="userPhone" placeholder="연락처를 입력하세요">
+                </div>
+                <div class="form-group hidden" id="adminPasswordGroup">
+                    <label>관리자 비밀번호</label>
+                    <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요">
+                </div>
+                <button class="btn btn-primary" onclick="login()">로그인</button>
+            </div>
+        </div>
+
+        <!-- 메인 화면 -->
+        <div id="mainScreen" class="hidden">
+            <div class="header">
+                <h1 class="app-title">🛍️ 라이브 쇼핑 시스템</h1>
+                <div class="flex justify-between align-center">
+                    <div>
+                        <span id="currentUserInfo"></span>
+                        <span id="liveStatus" class="live-status live-off">라이브 종료</span>
+                    </div>
+                    <button class="btn btn-danger" onclick="logout()">로그아웃</button>
+                </div>
+            </div>
+
+            <!-- 관리자 화면 -->
+            <div id="adminPanel" class="tabs hidden">
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="showAdminTab('liveControl')">라이브 제어</button>
+                    <button class="tab-btn" onclick="showAdminTab('orders')">주문 관리</button>
+                    <button class="tab-btn" onclick="showAdminTab('inventory')">재고 관리</button>
+                    <button class="tab-btn" onclick="showAdminTab('customers')">고객 관리</button>
+                    <button class="tab-btn" onclick="showAdminTab('shipping')">배송비 설정</button>
+                    <button class="tab-btn" onclick="showAdminTab('payment')">입금 정보</button>
+                </div>
+
+                <!-- 라이브 제어 -->
+                <div id="liveControl-tab" class="tab-content">
+                    <h2>라이브 제어</h2>
+                    <div class="mb-20">
+                        <button id="liveToggleBtn" class="btn btn-success" onclick="toggleLive()">라이브 시작</button>
+                        <p class="mt-10">라이브 상태에 따라 고객의 주문 가능 여부가 결정됩니다.</p>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h4>현재 상태</h4>
+                        <p id="liveStatusInfo">라이브가 종료되어 있습니다. 고객은 주문할 수 없습니다.</p>
+                    </div>
+                </div>
+
+                <!-- 주문 관리 -->
+                <div id="orders-tab" class="tab-content hidden">
+                    <div class="flex justify-between align-center mb-20">
+                        <h2>주문 관리</h2>
+                        <div>
+                            <button class="btn btn-info" onclick="exportToExcel()">엑셀 내보내기</button>
+                            <button class="btn btn-primary" onclick="showModal('adminOrderModal')">+ 새 주문</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-20">
+                        <button class="btn btn-secondary" onclick="toggleOrderView()" id="orderViewToggle">그룹별 보기</button>
+                    </div>
+                    
+                    <input type="text" class="search-box" id="adminOrderSearch" placeholder="🔍 고객명, 닉네임, 상품명, 색상, 사이즈 검색..." onkeyup="filterAdminOrders()">
+                    <div id="adminSearchResult" class="alert alert-info hidden"></div>
+                    
+                    <div id="orderTableContainer"></div>
+                </div>
+
+                <!-- 재고 관리 -->
+                <div id="inventory-tab" class="tab-content hidden">
+                    <div class="flex justify-between align-center mb-20">
+                        <h2>재고 관리</h2>
+                        <button class="btn btn-primary" onclick="showModal('inventoryModal')">+ 새 상품</button>
+                    </div>
+                    <div id="inventoryGrid" class="grid"></div>
+                </div>
+
+                <!-- 고객 관리 -->
+                <div id="customers-tab" class="tab-content hidden">
+                    <div class="flex justify-between align-center mb-20">
+                        <h2>고객 관리</h2>
+                        <button class="btn btn-primary" onclick="showModal('customerModal')">+ 새 고객</button>
+                    </div>
+                    <div id="customersGrid" class="grid"></div>
+                </div>
+
+                <!-- 배송비 설정 -->
+                <div id="shipping-tab" class="tab-content hidden">
+                    <h2>배송비 설정</h2>
+                    
+                    <div class="shipping-settings">
+                        <h3>기본 배송비 설정</h3>
+                        <div class="form-group">
+                            <label>기본 배송비</label>
+                            <input type="number" id="defaultShippingFee" value="0" onchange="updateShippingSettings()">
+                        </div>
+                        <div class="form-group">
+                            <label>무료배송 기준금액 (0이면 무료배송 없음)</label>
+                            <input type="number" id="freeShippingThreshold" value="0" onchange="updateShippingSettings()">
+                        </div>
+                    </div>
+
+                    <div class="shipping-settings">
+                        <h3>고객별 배송비 설정</h3>
+                        <div id="customerShippingList"></div>
+                        <button class="btn btn-primary mt-10" onclick="showModal('customerShippingModal')">고객 배송비 추가</button>
+                    </div>
+                </div>
+
+                <!-- 입금 정보 설정 -->
+                <div id="payment-tab" class="tab-content hidden">
+                    <h2>입금 정보 설정</h2>
+                    
+                    <div class="shipping-settings">
+                        <h3>계좌 정보</h3>
+                        <div class="form-group">
+                            <label>은행명</label>
+                            <input type="text" id="bankName" value="국민은행" onchange="updatePaymentInfo()">
+                        </div>
+                        <div class="form-group">
+                            <label>계좌번호</label>
+                            <input type="text" id="accountNumber" value="123-456-789012" onchange="updatePaymentInfo()">
+                        </div>
+                        <div class="form-group">
+                            <label>예금주</label>
+                            <input type="text" id="accountHolder" value="쇼핑몰" onchange="updatePaymentInfo()">
+                        </div>
+                        <div class="form-group">
+                            <label>입금 안내 메시지</label>
+                            <textarea id="paymentMessage" onchange="updatePaymentInfo()" placeholder="라이브 종료 후 10분 이내에 입금해주세요!">라이브 종료 후 10분 이내에 입금해주세요!</textarea>
+                        </div>
+                        <div class="alert alert-info">
+                            <h4>미리보기</h4>
+                            <p><strong>입금 계좌 정보</strong></p>
+                            <div id="paymentPreview">
+                                <p>은행: 국민은행</p>
+                                <p>계좌번호: 123-456-789012</p>
+                                <p>예금주: 쇼핑몰</p>
+                                <p style="color: red; font-weight: bold;">라이브 종료 후 10분 이내에 입금해주세요!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 고객 화면 -->
+            <div id="customerPanel" class="tabs hidden">
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="showCustomerTab('order')">주문하기</button>
+                    <button class="tab-btn" onclick="showCustomerTab('cart')">장바구니</button>
+                    <button class="tab-btn" onclick="showCustomerTab('myOrders')">주문현황</button>
+                    <button class="tab-btn" onclick="showCustomerTab('info')">배송 정보</button>
+                </div>
+
+                <!-- 주문하기 -->
+                <div id="order-tab" class="tab-content">
+                    <h2>주문하기</h2>
+                    <div id="liveStatusCustomer" class="alert alert-warning">
+                        <p>라이브가 종료되어 주문할 수 없습니다.</p>
+                    </div>
+                    
+                    <div id="orderForm" class="hidden">
+                        <div class="form-group">
+                            <label>상품명</label>
+                            <select id="orderProductName" onchange="updateProductOptions()">
+                                <option value="">상품을 선택하세요</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>색상</label>
+                            <select id="orderColor">
+                                <option value="">색상을 선택하세요</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>사이즈</label>
+                            <select id="orderSize">
+                                <option value="">사이즈를 선택하세요</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>수량</label>
+                            <input type="number" id="orderQuantity" min="1" value="1">
+                        </div>
+                        <button class="btn btn-primary" onclick="addToCart()">장바구니 담기</button>
+                    </div>
+                </div>
+
+                <!-- 장바구니 -->
+                <div id="cart-tab" class="tab-content hidden">
+                    <h2>장바구니</h2>
+                    <div id="cartItems"></div>
+                    <div id="cartActions" class="hidden">
+                        <button class="btn btn-success" onclick="confirmOrder()">주문 확정</button>
+                        <p class="mt-10"><small>주문 확정 후 라이브 종료 전까지 수정 가능합니다.</small></p>
+                    </div>
+                </div>
+
+                <!-- 주문현황 -->
+                <div id="myOrders-tab" class="tab-content hidden">
+                    <h2>주문현황</h2>
+                    <div id="myOrdersList"></div>
+                </div>
+
+                <!-- 배송 정보 -->
+                <div id="info-tab" class="tab-content hidden">
+                    <h2>배송 정보</h2>
+                    <div class="form-group">
+                        <label>이름</label>
+                        <input type="text" id="customerName" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>전화번호</label>
+                        <input type="text" id="customerPhone" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>주소</label>
+                        <input type="text" id="customerAddress" placeholder="배송 주소를 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label>주문 요청사항</label>
+                        <textarea id="customerRequest" placeholder="배송 요청사항을 입력하세요 (예: 문 앞에 놓주세요)"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveCustomerInfo()">정보 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달들 -->
+    <!-- 관리자 주문 추가 모달 -->
+    <div id="adminOrderModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>새 주문 추가</h3>
+            <div class="form-group">
+                <label>고객명/닉네임</label>
+                <input type="text" id="newOrderCustomer" placeholder="고객명 또는 닉네임">
+            </div>
+            <div class="form-group">
+                <label>상품명</label>
+                <select id="newOrderProduct" onchange="updateOrderProductOptions()">
+                    <option value="">상품 선택</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>색상</label>
+                <select id="newOrderColor">
+                    <option value="">색상 선택</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>사이즈</label>
+                <select id="newOrderSize">
+                    <option value="">사이즈 선택</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>수량</label>
+                <input type="number" id="newOrderQuantity" min="1" value="1">
+            </div>
+            <div class="form-group">
+                <label>특이사항</label>
+                <textarea id="newOrderNotes" placeholder="교환 상품, 특별 요청사항 등"></textarea>
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="addAdminOrder()">추가</button>
+                <button class="btn" onclick="closeModal('adminOrderModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 재고 추가 모달 -->
+    <div id="inventoryModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>새 상품 추가</h3>
+            <div class="form-group">
+                <label>상품명</label>
+                <input type="text" id="newInventoryName" placeholder="상품명">
+            </div>
+            <div class="form-group">
+                <label>색상</label>
+                <input type="text" id="newInventoryColor" placeholder="색상">
+            </div>
+            <div class="form-group">
+                <label>사이즈</label>
+                <input type="text" id="newInventorySize" placeholder="사이즈">
+            </div>
+            <div class="form-group">
+                <label>재고 수량</label>
+                <input type="number" id="newInventoryStock" min="0" placeholder="재고 수량">
+            </div>
+            <div class="form-group">
+                <label>원가</label>
+                <input type="number" id="newInventoryCost" min="0" placeholder="원가">
+            </div>
+            <div class="form-group">
+                <label>판매가</label>
+                <input type="number" id="newInventoryPrice" min="0" placeholder="판매가">
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="addInventoryItem()">추가</button>
+                <button class="btn" onclick="closeModal('inventoryModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 고객 추가 모달 -->
+    <div id="customerModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>새 고객 추가</h3>
+            <div class="form-group">
+                <label>고객명</label>
+                <input type="text" id="newCustomerName" placeholder="고객명">
+            </div>
+            <div class="form-group">
+                <label>닉네임</label>
+                <input type="text" id="newCustomerNickname" placeholder="닉네임">
+            </div>
+            <div class="form-group">
+                <label>전화번호</label>
+                <input type="text" id="newCustomerPhone" placeholder="전화번호">
+            </div>
+            <div class="form-group">
+                <label>주소</label>
+                <input type="text" id="newCustomerAddress" placeholder="주소">
+            </div>
+            <div class="form-group">
+                <label>요청사항</label>
+                <textarea id="newCustomerRequest" placeholder="특별 요청사항"></textarea>
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="addCustomer()">추가</button>
+                <button class="btn" onclick="closeModal('customerModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 고객 배송비 설정 모달 -->
+    <div id="customerShippingModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>고객 배송비 설정</h3>
+            <div class="form-group">
+                <label>고객 선택</label>
+                <select id="shippingCustomerSelect">
+                    <option value="">고객 선택</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>배송비 설정</label>
+                <select id="shippingType" onchange="toggleCustomFee()">
+                    <option value="default">기본 배송비 적용</option>
+                    <option value="free">무료배송</option>
+                    <option value="custom">사용자 지정</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="customFeeGroup">
+                <label>사용자 지정 배송비</label>
+                <input type="number" id="customShippingFee" min="0" value="0">
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="addCustomerShipping()">설정</button>
+                <button class="btn" onclick="closeModal('customerShippingModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 재고 수정 모달 -->
+    <div id="editInventoryModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>재고 수정</h3>
+            <div class="form-group">
+                <label>상품명</label>
+                <input type="text" id="editInventoryName" placeholder="상품명">
+            </div>
+            <div class="form-group">
+                <label>색상</label>
+                <input type="text" id="editInventoryColor" placeholder="색상">
+            </div>
+            <div class="form-group">
+                <label>사이즈</label>
+                <input type="text" id="editInventorySize" placeholder="사이즈">
+            </div>
+            <div class="form-group">
+                <label>재고 수량</label>
+                <input type="number" id="editInventoryStock" min="0" placeholder="재고 수량">
+            </div>
+            <div class="form-group">
+                <label>원가</label>
+                <input type="number" id="editInventoryCost" min="0" placeholder="원가">
+            </div>
+            <div class="form-group">
+                <label>판매가</label>
+                <input type="number" id="editInventoryPrice" min="0" placeholder="판매가">
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="updateInventoryItem()">수정</button>
+                <button class="btn" onclick="closeModal('editInventoryModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 고객 수정 모달 -->
+    <div id="editCustomerModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>고객 정보 수정</h3>
+            <div class="form-group">
+                <label>고객명</label>
+                <input type="text" id="editCustomerName" placeholder="고객명">
+            </div>
+            <div class="form-group">
+                <label>닉네임</label>
+                <input type="text" id="editCustomerNickname" placeholder="닉네임">
+            </div>
+            <div class="form-group">
+                <label>전화번호</label>
+                <input type="text" id="editCustomerPhone" placeholder="전화번호">
+            </div>
+            <div class="form-group">
+                <label>주소</label>
+                <input type="text" id="editCustomerAddress" placeholder="주소">
+            </div>
+            <div class="form-group">
+                <label>요청사항</label>
+                <textarea id="editCustomerRequest" placeholder="특별 요청사항"></textarea>
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="updateCustomer()">수정</button>
+                <button class="btn" onclick="closeModal('editCustomerModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 주문 수정 모달 -->
+    <div id="orderEditModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>주문 수정</h3>
+            <div class="form-group">
+                <label>상품명</label>
+                <input type="text" id="editOrderProductName" readonly>
+            </div>
+            <div class="form-group">
+                <label>색상</label>
+                <select id="editOrderColor" onchange="updateEditOrderSizes()">
+                    <option value="">색상 선택</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>사이즈</label>
+                <select id="editOrderSize">
+                    <option value="">사이즈 선택</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>수량</label>
+                <input type="number" id="editOrderQuantity" min="1" value="1">
+            </div>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="confirmOrderEdit()">수정</button>
+                <button class="btn" onclick="closeModal('orderEditModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 주문 취소 확인 모달 -->
+    <div id="cancelConfirmModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>주문 취소 확인</h3>
+            <p id="cancelConfirmMessage">정말 이 주문을 취소하시겠습니까?</p>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-danger" onclick="confirmCancelOrder()">취소하기</button>
+                <button class="btn" onclick="closeModal('cancelConfirmModal')">돌아가기</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 결제 모달 -->
+    <div id="paymentModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>결제 안내</h3>
+            <div id="paymentDetails"></div>
+            <div class="payment-info">
+                <p><strong>입금 계좌 정보</strong></p>
+                <div id="modalPaymentInfo">
+                    <p>은행: 국민은행</p>
+                    <p>계좌번호: 123-456-789012</p>
+                    <p>예금주: 쇼핑몰</p>
+                    <p style="color: red; font-weight: bold;">라이브 종료 후 10분 이내에 입금해주세요!</p>
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="confirmPayment()">입금 완료</button>
+            <button class="btn btn-secondary" onclick="closeModal('paymentModal')">닫기</button>
+        </div>
+    </div>
+
+    <!-- 삭제 확인 모달 -->
+    <div id="deleteConfirmModal" class="modal" onclick="closeModalOnBackground(event)">
+        <div class="modal-content">
+            <h3>삭제 확인</h3>
+            <p id="deleteConfirmMessage">정말 삭제하시겠습니까?</p>
+            <div class="flex" style="gap: 10px; margin-top: 20px;">
+                <button class="btn btn-danger" onclick="confirmDelete()">삭제</button>
+                <button class="btn" onclick="closeModal('deleteConfirmModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        let currentUser = null;
+        let isLive = false;
+        let cartCountdown = null;
+        
+        // 배송비 설정
+        let shippingSettings = {
+            defaultFee: 0,
+            freeThreshold: 0,
+            customerSettings: {} // customerId: {type: 'free'|'custom', fee: number}
+        };
+
+        // 입금 정보 설정
+        let paymentInfo = {
+            bankName: '국민은행',
+            accountNumber: '123-456-789012',
+            accountHolder: '쇼핑몰',
+            paymentMessage: '라이브 종료 후 10분 이내에 입금해주세요!'
+        };
+
+        // 데이터 구조
+        let customers = [
+            { id: 1, name: '김수민', nickname: '수민님', phone: '010-1234-5678', address: '서울 강남구 테헤란로 123', request: '' }
+        ];
+
+        let inventory = [
+            { id: 1, name: '발레레오타드', color: '블랙', size: 'S', stock: 50, cost: 20000, price: 39000 },
+            { id: 2, name: '발레레오타드', color: '블랙', size: 'M', stock: 40, cost: 20000, price: 39000 },
+            { id: 3, name: '워밍업가디건', color: '그레이', size: 'FREE', stock: 25, cost: 15000, price: 32000 }
+        ];
+
+        let orders = [];
+        let cart = [];
+        let confirmedOrders = []; // 확정된 주문을 별도 저장
+
+        // 데이터 저장/로드 (localStorage 대신 메모리 저장)
+        function saveData() {
+            // 브라우저 환경에서는 localStorage 사용하지 않음
+            console.log('데이터 저장됨');
+        }
+
+        function loadData() {
+            // 초기 데이터는 이미 설정됨
+            console.log('데이터 로드됨');
+        }
+
+        // 모든 확인 대화상자와 알림을 콘솔 로그로 대체하는 함수
+        function safeConfirm(message) {
+            console.log('[확인 필요] ' + message);
+            return true; // 항상 확인으로 처리
+        }
+
+        function safeAlert(message) {
+            // 기존 알림이 있으면 제거
+            const existingAlert = document.querySelector('.custom-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // 새 알림 생성
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'custom-alert';
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 10000;
+                font-weight: 500;
+                max-width: 300px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            alertDiv.textContent = message;
+            
+            // CSS 애니메이션 추가
+            if (!document.querySelector('#alertStyle')) {
+                const style = document.createElement('style');
+                style.id = 'alertStyle';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(alertDiv);
+            
+            // 3초 후 자동 제거
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 배송비 계산 - 총 구매액 기준으로 한 번만 계산
+        function calculateShippingFee(customerId, totalOrderAmount) {
+            const customerSetting = shippingSettings.customerSettings[customerId];
+            
+            // 고객별 특별 설정이 있으면 그것 우선 
+            if (customerSetting) {
+                if (customerSetting.type === 'free') return 0;
+                if (customerSetting.type === 'custom') return customerSetting.fee;
+            }
+            
+            // 무료배송 기준 금액 체크
+            if (shippingSettings.freeThreshold > 0 && totalOrderAmount >= shippingSettings.freeThreshold) {
+                return 0;
+            }
+            
+            // 기본 배송비
+            return shippingSettings.defaultFee;
+        }
+
+        // 로그인/로그아웃
+        function login() {
+            const mode = document.getElementById('userMode').value;
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            
+            if (!name) {
+                safeAlert('이름을 입력해주세요.');
+                return;
+            }
+
+            if (mode === 'admin') {
+                const password = document.getElementById('adminPassword').value;
+                if (password !== 'admin123') {
+                    safeAlert('관리자 비밀번호가 올바르지 않습니다.');
+                    return;
+                }
+                currentUser = { name, mode: 'admin' };
+                showAdminPanel();
+            } else {
+                if (!phone) {
+                    safeAlert('연락처를 입력해주세요.');
+                    return;
+                }
+                let customer = customers.find(c => c.name === name || c.nickname === name);
+                if (!customer) {
+                    customer = {
+                        id: customers.length + 1,
+                        name: name,
+                        nickname: name,
+                        phone: phone,
+                        address: '',
+                        request: ''
+                    };
+                    customers.push(customer);
+                } else {
+                    customer.phone = phone;
+                }
+                currentUser = { ...customer, mode: 'customer' };
+                showCustomerPanel();
+                saveData();
+            }
+
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            document.getElementById('currentUserInfo').textContent = `${currentUser.name} (${currentUser.mode === 'admin' ? '관리자' : '고객'})`;
+            updateLiveStatus();
+        }
+
+        function logout() {
+            currentUser = null;
+            cart = [];
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainScreen').classList.add('hidden');
+            clearForm();
+        }
+
+        function clearForm() {
+            document.getElementById('userName').value = '';
+            document.getElementById('userPhone').value = '';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        // 모드 전환
+        document.getElementById('userMode').addEventListener('change', function() {
+            const adminGroup = document.getElementById('adminPasswordGroup');
+            const phoneGroup = document.getElementById('phoneGroup');
+            
+            if (this.value === 'admin') {
+                adminGroup.classList.remove('hidden');
+                phoneGroup.classList.add('hidden');
+            } else {
+                adminGroup.classList.add('hidden');
+                phoneGroup.classList.remove('hidden');
+            }
+        });
+
+        // 관리자 패널
+        function showAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('hidden');
+            document.getElementById('customerPanel').classList.add('hidden');
+            renderAdminOrders();
+            renderInventory();
+            renderCustomers();
+            renderShippingSettings();
+            renderPaymentSettings();
+        }
+
+        function showAdminTab(tabName) {
+            document.querySelectorAll('#adminPanel .tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('#adminPanel .tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            if (tabName === 'orders') renderAdminOrders();
+            else if (tabName === 'inventory') renderInventory();
+            else if (tabName === 'customers') renderCustomers();
+            else if (tabName === 'shipping') renderShippingSettings();
+            else if (tabName === 'payment') renderPaymentSettings();
+        }
+
+        // 라이브 제어
+        function toggleLive() {
+            isLive = !isLive;
+            updateLiveStatus();
+            saveData();
+        }
+
+        function updateLiveStatus() {
+            const statusElement = document.getElementById('liveStatus');
+            const toggleBtn = document.getElementById('liveToggleBtn');
+            const statusInfo = document.getElementById('liveStatusInfo');
+            const customerStatus = document.getElementById('liveStatusCustomer');
+            const orderForm = document.getElementById('orderForm');
+
+            if (isLive) {
+                if (statusElement) {
+                    statusElement.className = 'live-status live-on';
+                    statusElement.textContent = '라이브 중';
+                }
+                if (toggleBtn) {
+                    toggleBtn.textContent = '라이브 종료';
+                    toggleBtn.className = 'btn btn-danger';
+                }
+                if (statusInfo) {
+                    statusInfo.textContent = '라이브가 진행 중입니다. 고객이 주문할 수 있습니다.';
+                }
+                if (customerStatus) {
+                    customerStatus.className = 'alert alert-success';
+                    customerStatus.innerHTML = '<p>라이브 진행 중! 지금 주문하세요.</p>';
+                }
+                if (orderForm) {
+                    orderForm.classList.remove('hidden');
+                }
+            } else {
+                if (statusElement) {
+                    statusElement.className = 'live-status live-off';
+                    statusElement.textContent = '라이브 종료';
+                }
+                if (toggleBtn) {
+                    toggleBtn.textContent = '라이브 시작';
+                    toggleBtn.className = 'btn btn-success';
+                }
+                if (statusInfo) {
+                    statusInfo.textContent = '라이브가 종료되어 있습니다. 고객은 주문할 수 없습니다.';
+                }
+                if (customerStatus) {
+                    customerStatus.className = 'alert alert-info';
+                    customerStatus.innerHTML = '<p>라이브가 종료되었습니다. 주문현황에서 결제를 진행하세요.</p>';
+                }
+                if (orderForm) {
+                    orderForm.classList.add('hidden');
+                }
+            }
+        }
+
+        // 고객 패널
+        function showCustomerPanel() {
+            document.getElementById('customerPanel').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('customerName').value = currentUser.name;
+            document.getElementById('customerPhone').value = currentUser.phone;
+            document.getElementById('customerAddress').value = currentUser.address || '';
+            document.getElementById('customerRequest').value = currentUser.request || '';
+            
+            // 상품 목록 로드
+            loadProductOptions();
+            renderCart();
+            renderMyOrders();
+        }
+
+        function showCustomerTab(tabName) {
+            document.querySelectorAll('#customerPanel .tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('#customerPanel .tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            if (tabName === 'cart') renderCart();
+            else if (tabName === 'myOrders') renderMyOrders();
+        }
+
+        // 상품 옵션 로드
+        function loadProductOptions() {
+            const productSelect = document.getElementById('orderProductName');
+            productSelect.innerHTML = '<option value="">상품을 선택하세요</option>';
+            
+            const uniqueProducts = [...new Set(inventory.map(item => item.name))];
+            uniqueProducts.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                productSelect.appendChild(option);
+            });
+        }
+
+        function updateProductOptions() {
+            const productName = document.getElementById('orderProductName').value;
+            const colorSelect = document.getElementById('orderColor');
+            const sizeSelect = document.getElementById('orderSize');
+
+            // 색상 옵션 초기화
+            colorSelect.innerHTML = '<option value="">색상을 선택하세요</option>';
+            sizeSelect.innerHTML = '<option value="">사이즈를 선택하세요</option>';
+            
+            if (!productName) return;
+
+            // 선택된 상품의 색상 옵션 로드
+            const colors = [...new Set(inventory.filter(item => item.name === productName).map(item => item.color))];
+            colors.forEach(color => {
+                const option = document.createElement('option');
+                option.value = color;
+                option.textContent = color;
+                colorSelect.appendChild(option);
+            });
+        }
+
+        document.getElementById('orderColor').addEventListener('change', function() {
+            const productName = document.getElementById('orderProductName').value;
+            const color = this.value;
+            const sizeSelect = document.getElementById('orderSize');
+
+            const sizes = inventory.filter(item => item.name === productName && item.color === color).map(item => item.size);
+            sizeSelect.innerHTML = '<option value="">사이즈를 선택하세요</option>';
+            sizes.forEach(size => {
+                const option = document.createElement('option');
+                option.value = size;
+                option.textContent = size;
+                sizeSelect.appendChild(option);
+            });
+        });
+
+        function addToCart() {
+            if (!isLive) {
+                safeAlert('라이브가 진행 중이지 않습니다.');
+                return;
+            }
+
+            const productName = document.getElementById('orderProductName').value;
+            const color = document.getElementById('orderColor').value;
+            const size = document.getElementById('orderSize').value;
+            const quantity = parseInt(document.getElementById('orderQuantity').value) || 1;
+
+            if (!productName || !color || !size) {
+                safeAlert('모든 항목을 선택해주세요.');
+                return;
+            }
+
+            const inventoryItem = inventory.find(item => 
+                item.name === productName && item.color === color && item.size === size
+            );
+
+            if (!inventoryItem || inventoryItem.stock < quantity) {
+                safeAlert('재고가 부족합니다.');
+                return;
+            }
+
+            const cartItem = {
+                id: Date.now(),
+                productName: productName,
+                color: color,
+                size: size,
+                quantity: quantity,
+                price: inventoryItem.price,
+                addedTime: Date.now()
+            };
+
+            cart.push(cartItem);
+            
+            // 1. 간단한 알림만 표시
+            safeAlert('장바구니에 추가되었습니다!');
+            
+            setTimeout(() => {
+                const index = cart.findIndex(item => item.id === cartItem.id);
+                if (index > -1 && !cart[index].confirmed) {
+                    cart.splice(index, 1);
+                    if (currentUser && currentUser.mode === 'customer') {
+                        renderCart();
+                        safeAlert('5분이 지나서 장바구니에서 제거되었습니다.');
+                    }
+                }
+            }, 5 * 60 * 1000);
+
+            renderCart();
+            
+            // 폼 초기화
+            document.getElementById('orderProductName').value = '';
+            document.getElementById('orderColor').innerHTML = '<option value="">색상을 선택하세요</option>';
+            document.getElementById('orderSize').innerHTML = '<option value="">사이즈를 선택하세요</option>';
+            document.getElementById('orderQuantity').value = '1';
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const actions = document.getElementById('cartActions');
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p>장바구니가 비어있습니다.</p>';
+                actions.classList.add('hidden');
+                return;
+            }
+
+            container.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                
+                const timeLeft = item.confirmed ? '확정됨' : Math.max(0, Math.floor((item.addedTime + 5*60*1000 - Date.now()) / 1000));
+                
+                div.innerHTML = `
+                    <div class="flex justify-between align-center">
+                        <div>
+                            <h4>${item.productName} - ${item.color} / ${item.size}</h4>
+                            <p>수량: ${item.quantity} | 가격: ${itemTotal.toLocaleString()}원</p>
+                            ${!item.confirmed ? `<p class="countdown">남은 시간: ${Math.floor(timeLeft/60)}분 ${timeLeft%60}초</p>` : ''}
+                        </div>
+                        <div>
+                            ${!item.confirmed ? `<button class="btn btn-danger" onclick="removeFromCart(${item.id})">제거</button>` : ''}
+                            ${item.confirmed && isLive ? `<button class="btn btn-warning" onclick="editCartItem(${item.id})">수정</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            // 총액 표시 (전체 금액 기준으로 배송비 한 번만 계산)
+            const shippingFee = calculateShippingFee(currentUser.id, subtotal);
+            const total = subtotal + shippingFee;
+            
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'order-summary';
+            summaryDiv.innerHTML = `
+                <h4>주문 요약</h4>
+                <p>상품 금액: ${subtotal.toLocaleString()}원</p>
+                <p>배송비: ${shippingFee.toLocaleString()}원 ${shippingFee === 0 ? '(무료배송)' : ''}</p>
+                <p><strong>총 금액: ${total.toLocaleString()}원</strong></p>
+                ${cart.some(item => !item.confirmed) ? '<p style="color: #dc3545; font-size: 14px;">※ 주문 확정 후 최종 금액이 결정됩니다.</p>' : ''}
+            `;
+            container.appendChild(summaryDiv);
+
+            if (cart.some(item => !item.confirmed)) {
+                actions.classList.remove('hidden');
+            } else {
+                actions.classList.add('hidden');
+            }
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            renderCart();
+        }
+
+        // 주문 확정 - 핵심 배송비 로직 수정
+        function confirmOrder() {
+            if (cart.length === 0) {
+                safeAlert('장바구니가 비어있습니다.');
+                return;
+            }
+
+            // 전체 상품 금액 계산
+            const totalProductAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // 총액 기준으로 배송비 한 번만 계산
+            const totalShippingFee = calculateShippingFee(currentUser.id, totalProductAmount);
+
+            // 주문 그룹 ID 생성 (같은 시점에 확정된 주문들을 묶기 위함)
+            const orderGroupId = Date.now();
+
+            // 각 주문을 개별로 저장하되, 배송비는 첫 번째 주문에만 부과
+            cart.forEach((item, index) => {
+                const confirmedOrder = {
+                    id: orderGroupId + index,
+                    orderGroupId: orderGroupId,
+                    customerId: currentUser.id,
+                    customerName: currentUser.name,
+                    productName: item.productName,
+                    color: item.color,
+                    size: item.size,
+                    quantity: item.quantity,
+                    price: item.price,
+                    shippingFee: index === 0 ? totalShippingFee : 0, // 첫 번째 주문에만 배송비
+                    totalProductAmount: totalProductAmount,
+                    status: 'pending',
+                    notes: '',
+                    orderTime: new Date().toISOString(),
+                    shipDate: ''
+                };
+                confirmedOrders.push(confirmedOrder);
+                orders.push(confirmedOrder);
+            });
+
+            saveData();
+            
+            // 2. 장바구니 비우기
+            cart = [];
+            
+            renderCart();
+            renderMyOrders();
+            safeAlert(`주문이 확정되었습니다!
+상품 금액: ${totalProductAmount.toLocaleString()}원
+배송비: ${totalShippingFee.toLocaleString()}원
+총 금액: ${(totalProductAmount + totalShippingFee).toLocaleString()}원
+
+주문현황에서 결제를 진행하세요.`);
+        }
+
+        function renderMyOrders() {
+            const container = document.getElementById('myOrdersList');
+            const myOrders = confirmedOrders.filter(order => order.customerId === currentUser.id);
+
+            if (myOrders.length === 0) {
+                container.innerHTML = '<p>주문 내역이 없습니다.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            // 결제 대기 주문들 분리
+            const pendingOrders = myOrders.filter(order => order.status === 'pending');
+            const otherOrders = myOrders.filter(order => order.status !== 'pending');
+            
+            // 결제 대기 주문들이 있으면 전체를 하나로 묶어서 결제 처리
+            if (pendingOrders.length > 0) {
+                const paymentSection = document.createElement('div');
+                paymentSection.className = 'order-summary';
+                
+                // 모든 결제 대기 주문을 하나로 묶어서 계산
+                let totalProductAmount = 0;
+                
+                const titleEl = document.createElement('h3');
+                titleEl.textContent = '결제 대기 주문 (전체 통합)';
+                paymentSection.appendChild(titleEl);
+                
+                const orderContainer = document.createElement('div');
+                orderContainer.style.cssText = 'background: white; padding: 15px; margin: 10px 0; border-radius: 8px; border: 1px solid #ddd;';
+                
+                pendingOrders.forEach(order => {
+                    totalProductAmount += order.price * order.quantity;
+                    
+                    const itemDiv = document.createElement('div');
+                    itemDiv.style.cssText = 'border-bottom: 1px solid #eee; padding: 10px 0;';
+                    
+                    const titleEl = document.createElement('h4');
+                    titleEl.textContent = `${order.productName} - ${order.color} / ${order.size}`;
+                    itemDiv.appendChild(titleEl);
+                    
+                    const priceEl = document.createElement('p');
+                    priceEl.textContent = `수량: ${order.quantity}개 | 상품금액: ${(order.price * order.quantity).toLocaleString()}원`;
+                    itemDiv.appendChild(priceEl);
+                    
+                    if (isLive) {
+                        const buttonDiv = document.createElement('div');
+                        buttonDiv.innerHTML = `
+                            <button class="btn btn-warning" onclick="editPendingOrder(${order.id})" style="padding: 5px 10px; font-size: 12px; margin: 2px;">수정</button>
+                            <button class="btn btn-danger" onclick="cancelPendingOrder(${order.id})" style="padding: 5px 10px; font-size: 12px; margin: 2px;">취소</button>
+                        `;
+                        itemDiv.appendChild(buttonDiv);
+                    } else {
+                        const disabledMsg = document.createElement('p');
+                        disabledMsg.style.cssText = 'color: #666; font-size: 12px;';
+                        disabledMsg.textContent = '라이브 종료로 수정/취소 불가';
+                        itemDiv.appendChild(disabledMsg);
+                    }
+                    
+                    orderContainer.appendChild(itemDiv);
+                });
+                
+                // 전체 주문 금액을 기준으로 배송비 계산
+                const totalShippingFee = calculateShippingFee(currentUser.id, totalProductAmount);
+                const grandTotal = totalProductAmount + totalShippingFee;
+                
+                const summaryDiv = document.createElement('div');
+                summaryDiv.style.cssText = 'margin-top: 10px; font-weight: bold;';
+                summaryDiv.innerHTML = `
+                    <p>전체 상품 금액: ${totalProductAmount.toLocaleString()}원</p>
+                    <p>배송비: ${totalShippingFee.toLocaleString()}원 ${totalShippingFee === 0 ? '(무료배송)' : ''}</p>
+                    <p style="color: #007bff; font-size: 18px;">총 결제 금액: ${grandTotal.toLocaleString()}원</p>
+                `;
+                orderContainer.appendChild(summaryDiv);
+                
+                const paymentBtnDiv = document.createElement('div');
+                paymentBtnDiv.style.cssText = 'background: #f8f9fa; padding: 15px; margin: 15px 0; border-radius: 8px; border: 1px solid #ddd; text-align: center;';
+                
+                const paymentBtn = document.createElement('button');
+                paymentBtn.className = 'btn btn-success';
+                paymentBtn.style.cssText = 'font-size: 18px; padding: 15px 30px; margin-top: 10px;';
+                paymentBtn.textContent = `전체 결제하기 (${grandTotal.toLocaleString()}원)`;
+                paymentBtn.addEventListener('click', showBatchPaymentModal);
+                paymentBtnDiv.appendChild(paymentBtn);
+                
+                paymentSection.appendChild(orderContainer);
+                paymentSection.appendChild(paymentBtnDiv);
+                
+                if (isLive) {
+                    const liveMsg = document.createElement('p');
+                    liveMsg.style.cssText = 'color: #28a745; font-size: 14px; text-align: center;';
+                    liveMsg.textContent = '라이브 진행 중: 주문 수정 및 취소 가능';
+                    paymentSection.appendChild(liveMsg);
+                }
+                
+                container.appendChild(paymentSection);
+            }
+            
+            // 다른 상태 주문들 표시 (그룹별로)
+            if (otherOrders.length > 0) {
+                const otherSection = document.createElement('div');
+                otherSection.innerHTML = '<h3>주문 내역</h3>';
+                container.appendChild(otherSection);
+                
+                // 주문 그룹별로 묶어서 표시
+                const orderGroups = {};
+                otherOrders.forEach(order => {
+                    const groupId = order.orderGroupId || order.id;
+                    if (!orderGroups[groupId]) {
+                        orderGroups[groupId] = [];
+                    }
+                    orderGroups[groupId].push(order);
+                });
+                
+                Object.keys(orderGroups).forEach(groupId => {
+                    const groupOrders = orderGroups[groupId];
+                    let groupProductAmount = 0;
+                    let groupShippingFee = 0;
+                    let statusText = '';
+                    let statusClass = '';
+                    
+                    groupOrders.forEach(order => {
+                        groupProductAmount += order.price * order.quantity;
+                        // 배송비는 그룹당 한 번만 (첫 번째 주문에만 있음)
+                        if (order.shippingFee > 0) {
+                            groupShippingFee = order.shippingFee;
+                        }
+                        
+                        if (!statusText) {
+                            switch(order.status) {
+                                case 'paid':
+                                    statusText = '입금 확인됨';
+                                    statusClass = 'status-confirmed';
+                                    break;
+                                case 'shipped':
+                                    statusText = `출고완료 (${order.shipDate})`;
+                                    statusClass = 'status-shipped';
+                                    break;
+                                case 'delivered':
+                                    statusText = '배송완료';
+                                    statusClass = 'status-delivered';
+                                    break;
+                            }
+                        }
+                    });
+                    
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    
+                    let orderItemsHtml = '';
+                    groupOrders.forEach(order => {
+                        orderItemsHtml += `<p>${order.productName} - ${order.color} / ${order.size} × ${order.quantity}개</p>`;
+                    });
+                    
+                    const groupTotal = groupProductAmount + groupShippingFee;
+                    
+                    div.innerHTML = `
+                        <h4>주문일: ${new Date(groupOrders[0].orderTime).toLocaleDateString()}</h4>
+                        ${orderItemsHtml}
+                        <p>상품 금액: ${groupProductAmount.toLocaleString()}원</p>
+                        <p>배송비: ${groupShippingFee.toLocaleString()}원</p>
+                        <p><strong>총 금액: ${groupTotal.toLocaleString()}원</strong></p>
+                        <p class="${statusClass}">상태: ${statusText}</p>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        // 주문 수정을 위한 전역 변수 추가
+        let currentEditingOrderForCustomer = null;
+        let currentCancelOrderId = null;
+
+        // 고객 모드 주문 수정 함수들 개선 
+        function editPendingOrder(orderId) {
+            try {
+                const order = confirmedOrders.find(o => o.id == orderId);
+                if (!order) {
+                    safeAlert('주문을 찾을 수 없습니다.');
+                    return;
+                }
+                
+                // 3. 입금 완료 후에는 수정 불가
+                if (order.status === 'paid' || order.status === 'shipped' || order.status === 'delivered') {
+                    safeAlert('이미 입금이 완료된 주문은 수정할 수 없습니다.');
+                    return;
+                }
+                
+                // 주문 수정 모달로 전체 정보 수정 가능
+                currentEditingOrderForCustomer = order;
+                
+                // 상품명은 읽기 전용으로 표시
+                document.getElementById('editOrderProductName').value = order.productName;
+                
+                // 해당 상품의 색상 옵션 로드
+                const colorSelect = document.getElementById('editOrderColor');
+                colorSelect.innerHTML = '<option value="">색상 선택</option>';
+                
+                const availableColors = [...new Set(inventory.filter(item => 
+                    item.name === order.productName
+                ).map(item => item.color))];
+                
+                availableColors.forEach(color => {
+                    const option = document.createElement('option');
+                    option.value = color;
+                    option.textContent = color;
+                    if (color === order.color) option.selected = true;
+                    colorSelect.appendChild(option);
+                });
+                
+                // 현재 색상에 맞는 사이즈 로드
+                updateEditOrderSizes();
+                
+                // 현재 값들 설정
+                document.getElementById('editOrderSize').value = order.size;
+                document.getElementById('editOrderQuantity').value = order.quantity;
+                
+                showModal('orderEditModal');
+                
+            } catch (error) {
+                console.error('주문 수정 중 오류:', error);
+                safeAlert('주문 수정 중 오류가 발생했습니다.');
+            }
+        }
+
+        function updateEditOrderSizes() {
+            const productName = document.getElementById('editOrderProductName').value;
+            const selectedColor = document.getElementById('editOrderColor').value;
+            const sizeSelect = document.getElementById('editOrderSize');
+            
+            sizeSelect.innerHTML = '<option value="">사이즈 선택</option>';
+            
+            if (productName && selectedColor) {
+                const availableSizes = inventory.filter(item => 
+                    item.name === productName && item.color === selectedColor
+                ).map(item => item.size);
+                
+                availableSizes.forEach(size => {
+                    const option = document.createElement('option');
+                    option.value = size;
+                    option.textContent = size;
+                    sizeSelect.appendChild(option);
+                });
+                
+                // 현재 주문의 사이즈가 새 색상에도 있으면 선택 유지
+                if (currentEditingOrderForCustomer && availableSizes.includes(currentEditingOrderForCustomer.size)) {
+                    sizeSelect.value = currentEditingOrderForCustomer.size;
+                }
+            }
+        }
+
+        function confirmOrderEdit() {
+            if (!currentEditingOrderForCustomer) {
+                safeAlert('오류: 수정할 주문을 찾을 수 없습니다.');
+                return;
+            }
+            
+            const newColor = document.getElementById('editOrderColor').value;
+            const newSize = document.getElementById('editOrderSize').value;
+            const newQuantity = parseInt(document.getElementById('editOrderQuantity').value);
+            
+            if (!newColor || !newSize || !newQuantity) {
+                safeAlert('모든 항목을 선택해주세요.');
+                return;
+            }
+            
+            // 재고 확인 (새로운 색상/사이즈 조합)
+            const inventoryItem = inventory.find(item => 
+                item.name === currentEditingOrderForCustomer.productName && 
+                item.color === newColor && 
+                item.size === newSize
+            );
+            
+            if (!inventoryItem || inventoryItem.stock < newQuantity) {
+                safeAlert('선택한 색상/사이즈의 재고가 부족합니다.');
+                return;
+            }
+            
+            // 주문 정보 업데이트
+            const orderId = currentEditingOrderForCustomer.id;
+            const order = confirmedOrders.find(o => o.id == orderId);
+            const adminOrder = orders.find(o => o.id == orderId);
+            
+            if (order) {
+                order.color = newColor;
+                order.size = newSize;
+                order.quantity = newQuantity;
+                order.price = inventoryItem.price; // 가격도 새 상품 기준으로 업데이트
+            }
+            
+            if (adminOrder) {
+                adminOrder.color = newColor;
+                adminOrder.size = newSize;
+                adminOrder.quantity = newQuantity;
+                adminOrder.price = inventoryItem.price;
+            }
+            
+            saveData();
+            closeModal('orderEditModal');
+            renderMyOrders();
+            
+            safeAlert(`주문이 수정되었습니다.
+새 옵션: ${newColor} / ${newSize}
+수량: ${newQuantity}개
+가격: ${(inventoryItem.price * newQuantity).toLocaleString()}원`);
+            
+            currentEditingOrderForCustomer = null;
+        }
+
+        function cancelPendingOrder(orderId) {
+            try {
+                const order = confirmedOrders.find(o => o.id == orderId);
+                if (!order) {
+                    safeAlert('주문을 찾을 수 없습니다.');
+                    return;
+                }
+                
+                // 4. 입금 완료 후에는 취소 불가
+                if (order.status === 'paid' || order.status === 'shipped' || order.status === 'delivered') {
+                    safeAlert('이미 입금이 완료된 주문은 취소할 수 없습니다.');
+                    return;
+                }
+                
+                // 커스텀 모달로 취소 확인받기
+                currentCancelOrderId = orderId;
+                document.getElementById('cancelConfirmMessage').textContent = 
+                    `정말 "${order.productName} - ${order.color} / ${order.size}" 주문을 취소하시겠습니까?`;
+                showModal('cancelConfirmModal');
+                
+            } catch (error) {
+                console.error('주문 취소 중 오류:', error);
+                safeAlert('주문 취소 중 오류가 발생했습니다.');
+            }
+        }
+
+        function confirmCancelOrder() {
+            if (!currentCancelOrderId) {
+                safeAlert('오류: 취소할 주문을 찾을 수 없습니다.');
+                return;
+            }
+            
+            const beforeCount = confirmedOrders.length;
+            
+            // 확정 주문에서 제거
+            confirmedOrders = confirmedOrders.filter(o => o.id != currentCancelOrderId);
+            
+            // 관리자 주문에서도 제거
+            const adminBeforeCount = orders.length;
+            orders = orders.filter(o => o.id != currentCancelOrderId);
+            
+            saveData();
+            closeModal('cancelConfirmModal');
+            renderMyOrders();
+            safeAlert('주문이 취소되었습니다.');
+            
+            currentCancelOrderId = null;
+        }
+
+        // 전역 스코프에 함수 등록
+        window.editPendingOrder = editPendingOrder;
+        window.cancelPendingOrder = cancelPendingOrder;
+
+        function showBatchPaymentModal() {
+            const myOrders = confirmedOrders.filter(order => order.customerId === currentUser.id && order.status === 'pending');
+            
+            if (myOrders.length === 0) {
+                safeAlert('결제할 주문이 없습니다.');
+                return;
+            }
+            
+            // 모든 결제 대기 주문을 통합해서 총액 계산
+            let totalProductAmount = 0;
+            let orderDetails = '<div class="order-summary"><h4>통합 결제 내역</h4>';
+            
+            orderDetails += '<div style="background: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 8px; border: 1px solid #ddd;">';
+            
+            myOrders.forEach(order => {
+                totalProductAmount += order.price * order.quantity;
+                
+                orderDetails += `
+                    <div style="border-bottom: 1px solid #eee; padding: 5px 0;">
+                        <p><strong>${order.productName} - ${order.color} / ${order.size}</strong></p>
+                        <p>수량: ${order.quantity}개 × ${order.price.toLocaleString()}원 = ${(order.price * order.quantity).toLocaleString()}원</p>
+                    </div>
+                `;
+            });
+            
+            // 전체 주문 금액을 기준으로 배송비 계산
+            const totalShippingFee = calculateShippingFee(currentUser.id, totalProductAmount);
+            const grandTotal = totalProductAmount + totalShippingFee;
+            
+            orderDetails += `
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #007bff; font-weight: bold;">
+                    <p>전체 상품 금액: ${totalProductAmount.toLocaleString()}원</p>
+                    <p>배송비: ${totalShippingFee.toLocaleString()}원 ${totalShippingFee === 0 ? '(무료배송)' : ''}</p>
+                    <h3 style="color: #007bff;">총 결제 금액: ${grandTotal.toLocaleString()}원</h3>
+                </div>
+            `;
+            orderDetails += '</div></div>';
+            
+            document.getElementById('paymentDetails').innerHTML = orderDetails;
+            
+            // 설정된 입금 정보로 업데이트
+            updateModalPaymentInfo();
+            
+            showModal('paymentModal');
+        }
+
+        function updateModalPaymentInfo() {
+            const modalPaymentInfo = document.getElementById('modalPaymentInfo');
+            modalPaymentInfo.innerHTML = `
+                <p>은행: ${paymentInfo.bankName}</p>
+                <p>계좌번호: ${paymentInfo.accountNumber}</p>
+                <p>예금주: ${paymentInfo.accountHolder}</p>
+                <p style="color: red; font-weight: bold;">${paymentInfo.paymentMessage}</p>
+            `;
+        }
+
+        function confirmPayment() {
+            // 모든 결제 대기 주문을 결제 완료로 변경
+            const myPendingOrders = confirmedOrders.filter(order => 
+                order.customerId === currentUser.id && order.status === 'pending'
+            );
+            
+            if (myPendingOrders.length === 0) {
+                safeAlert('결제할 주문이 없습니다.');
+                closeModal('paymentModal');
+                return;
+            }
+            
+            myPendingOrders.forEach(order => {
+                order.status = 'paid';
+                
+                // 관리자 주문에서도 업데이트
+                const adminOrder = orders.find(o => o.id == order.id);
+                if (adminOrder) adminOrder.status = 'paid';
+            });
+            
+            saveData();
+            renderMyOrders();
+            closeModal('paymentModal');
+            
+            const totalCount = myPendingOrders.length;
+            safeAlert(`총 ${totalCount}건의 주문이 결제 완료 처리되었습니다. 관리자 확인 후 출고될 예정입니다.`);
+        }
+
+        function saveCustomerInfo() {
+            const address = document.getElementById('customerAddress').value;
+            const request = document.getElementById('customerRequest').value;
+
+            currentUser.address = address;
+            currentUser.request = request;
+
+            const customerIndex = customers.findIndex(c => c.id === currentUser.id);
+            if (customerIndex > -1) {
+                customers[customerIndex].address = address;
+                customers[customerIndex].request = request;
+            }
+
+            saveData();
+            // 1. 간단한 알림만 표시
+            safeAlert('배송 정보가 저장되었습니다.');
+        }
+
+        // 관리자 주문 표시 모드 (개별/그룹)
+        let showGroupedOrders = false;
+        
+        function toggleOrderView() {
+            showGroupedOrders = !showGroupedOrders;
+            const btn = document.getElementById('orderViewToggle');
+            btn.textContent = showGroupedOrders ? '개별 보기' : '그룹별 보기';
+            renderAdminOrders();
+        }
+
+        // 관리자 기능들
+        function renderAdminOrders() {
+            const container = document.getElementById('orderTableContainer');
+            container.innerHTML = '';
+            
+            if (showGroupedOrders) {
+                renderGroupedOrders(container);
+            } else {
+                renderIndividualOrders(container);
+            }
+        }
+        
+        function renderGroupedOrders(container) {
+            // 고객별로 그룹화
+            const customerGroups = {};
+            orders.forEach(order => {
+                const customerId = order.customerId;
+                if (!customerGroups[customerId]) {
+                    customerGroups[customerId] = [];
+                }
+                customerGroups[customerId].push(order);
+            });
+            
+            Object.keys(customerGroups).forEach(customerId => {
+                const customerOrders = customerGroups[customerId];
+                const customer = customers.find(c => c.id == customerId);
+                
+                // 고객 정보 헤더
+                const customerDiv = document.createElement('div');
+                customerDiv.className = 'card mb-20';
+                customerDiv.innerHTML = `
+                    <h3>${customer ? customer.name + ' (' + customer.nickname + ')' : '알 수 없는 고객'}</h3>
+                    <p>전화: ${customer ? customer.phone : 'N/A'} | 주소: ${customer ? customer.address || '미입력' : 'N/A'}</p>
+                `;
+                
+                // 주문 테이블
+                const table = document.createElement('table');
+                table.className = 'table';
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>주문일</th>
+                            <th>상품명</th>
+                            <th>색상/사이즈</th>
+                            <th>수량</th>
+                            <th>상태</th>
+                            <th>판매가</th>
+                            <th>배송비</th>
+                            <th>총액</th>
+                            <th>출고일</th>
+                            <th>특이사항</th>
+                            <th>액션</th>
+                        </tr>
+                    </thead>
+                `;
+                
+                const tbody = document.createElement('tbody');
+                let customerTotal = 0;
+                
+                customerOrders.forEach(order => {
+                    const totalPrice = (order.price * order.quantity) + (order.shippingFee || 0);
+                    customerTotal += totalPrice;
+                    
+                    let statusOptions = '';
+                    ['pending', 'paid', 'shipped', 'delivered', 'cancelled'].forEach(status => {
+                        const statusNames = {
+                            'pending': '결제대기',
+                            'paid': '결제완료', 
+                            'shipped': '출고완료',
+                            'delivered': '배송완료',
+                            'cancelled': '취소'
+                        };
+                        statusOptions += `<option value="${status}" ${order.status === status ? 'selected' : ''}>${statusNames[status]}</option>`;
+                    });
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${new Date(order.orderTime).toLocaleDateString()}</td>
+                        <td>${order.productName}</td>
+                        <td>${order.color} / ${order.size}</td>
+                        <td><input type="number" value="${order.quantity}" min="1" onchange="updateOrderQuantity(${order.id}, this.value)" style="width: 70px;"></td>
+                        <td><select onchange="updateOrderStatus(${order.id}, this.value)">${statusOptions}</select></td>
+                        <td>${order.price.toLocaleString()}원</td>
+                        <td>${(order.shippingFee || 0).toLocaleString()}원</td>
+                        <td>${totalPrice.toLocaleString()}원</td>
+                        <td><input type="date" value="${order.shipDate || ''}" onchange="updateShipDate(${order.id}, this.value)"></td>
+                        <td><input type="text" value="${order.notes || ''}" onchange="updateOrderNotes(${order.id}, this.value)" placeholder="특이사항"></td>
+                        <td>
+                            <button class="btn btn-success" onclick="manualPaymentComplete(${order.id})" style="padding: 5px 10px; font-size: 12px;">결제완료</button>
+                            <button class="btn btn-danger" onclick="deleteOrder(${order.id})" style="padding: 5px 10px; font-size: 12px;">삭제</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // 고객별 총액 표시
+                const summaryRow = document.createElement('tr');
+                summaryRow.style.backgroundColor = '#f8f9fa';
+                summaryRow.innerHTML = `
+                    <td colspan="7" style="text-align: right; font-weight: bold;">고객 주문 총액:</td>
+                    <td style="font-weight: bold; color: #007bff;">${customerTotal.toLocaleString()}원</td>
+                    <td colspan="3"></td>
+                `;
+                tbody.appendChild(summaryRow);
+                
+                table.appendChild(tbody);
+                customerDiv.appendChild(table);
+                container.appendChild(customerDiv);
+            });
+        }
+        
+        function renderIndividualOrders(container) {
+            const tableDiv = document.createElement('div');
+            tableDiv.style.overflowX = 'auto';
+            
+            const table = document.createElement('table');
+            table.className = 'table';
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>고객명/닉네임</th>
+                        <th>상품명</th>
+                        <th>색상</th>
+                        <th>사이즈</th>
+                        <th>수량</th>
+                        <th>상태</th>
+                        <th>판매가</th>
+                        <th>배송비</th>
+                        <th>총액</th>
+                        <th>출고일</th>
+                        <th>특이사항</th>
+                        <th>액션</th>
+                    </tr>
+                </thead>
+            `;
+            
+            const tbody = document.createElement('tbody');
+
+            orders.forEach(order => {
+                const totalPrice = (order.price * order.quantity) + (order.shippingFee || 0);
+                
+                let statusOptions = '';
+                ['pending', 'paid', 'shipped', 'delivered', 'cancelled'].forEach(status => {
+                    const statusNames = {
+                        'pending': '결제대기',
+                        'paid': '결제완료', 
+                        'shipped': '출고완료',
+                        'delivered': '배송완료',
+                        'cancelled': '취소'
+                    };
+                    statusOptions += `<option value="${status}" ${order.status === status ? 'selected' : ''}>${statusNames[status]}</option>`;
+                });
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.customerName}</td>
+                    <td>${order.productName}</td>
+                    <td>${order.color}</td>
+                    <td>${order.size}</td>
+                    <td><input type="number" value="${order.quantity}" min="1" onchange="updateOrderQuantity(${order.id}, this.value)" style="width: 70px;"></td>
+                    <td><select onchange="updateOrderStatus(${order.id}, this.value)">${statusOptions}</select></td>
+                    <td>${order.price.toLocaleString()}원</td>
+                    <td>${(order.shippingFee || 0).toLocaleString()}원</td>
+                    <td>${totalPrice.toLocaleString()}원</td>
+                    <td><input type="date" value="${order.shipDate || ''}" onchange="updateShipDate(${order.id}, this.value)"></td>
+                    <td><input type="text" value="${order.notes || ''}" onchange="updateOrderNotes(${order.id}, this.value)" placeholder="특이사항"></td>
+                    <td>
+                        <button class="btn btn-success" onclick="manualPaymentComplete(${order.id})" style="padding: 5px 10px; font-size: 12px;">결제완료</button>
+                        <button class="btn btn-danger" onclick="deleteOrder(${order.id})" style="padding: 5px 10px; font-size: 12px;">삭제</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            table.appendChild(tbody);
+            tableDiv.appendChild(table);
+            container.appendChild(tableDiv);
+        }
+
+        // 엑셀 내보내기 기능 (실제 .xlsx 파일)
+        function exportToExcel() {
+            if (orders.length === 0) {
+                safeAlert('내보낼 주문 데이터가 없습니다.');
+                return;
+            }
+            
+            // Excel 데이터 준비
+            const excelData = [];
+            const headers = ['고객명', '닉네임', '전화번호', '주소', '상품명', '색상', '사이즈', '수량', '판매가', '배송비', '총액', '상태', '주문일', '출고일', '특이사항'];
+            excelData.push(headers);
+            
+            orders.forEach(order => {
+                const customer = customers.find(c => c.id === order.customerId);
+                const totalPrice = (order.price * order.quantity) + (order.shippingFee || 0);
+                const statusNames = {
+                    'pending': '결제대기',
+                    'paid': '결제완료',
+                    'shipped': '출고완료',
+                    'delivered': '배송완료',
+                    'cancelled': '취소'
+                };
+                
+                excelData.push([
+                    customer ? customer.name : '알수없음',
+                    customer ? customer.nickname : '알수없음',
+                    customer ? customer.phone : '',
+                    customer ? customer.address : '',
+                    order.productName,
+                    order.color,
+                    order.size,
+                    order.quantity,
+                    order.price,
+                    order.shippingFee || 0,
+                    totalPrice,
+                    statusNames[order.status] || order.status,
+                    new Date(order.orderTime).toLocaleDateString(),
+                    order.shipDate || '',
+                    order.notes || ''
+                ]);
+            });
+            
+            // 간단한 Excel XML 형식으로 생성
+            let xmlContent = '<?xml version="1.0"?>\n';
+            xmlContent += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n';
+            xmlContent += ' xmlns:o="urn:schemas-microsoft-com:office:office"\n';
+            xmlContent += ' xmlns:x="urn:schemas-microsoft-com:office:excel"\n';
+            xmlContent += ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"\n';
+            xmlContent += ' xmlns:html="http://www.w3.org/TR/REC-html40">\n';
+            xmlContent += '<Worksheet ss:Name="주문목록">\n';
+            xmlContent += '<Table>\n';
+            
+            excelData.forEach(row => {
+                xmlContent += '<Row>\n';
+                row.forEach(cell => {
+                    xmlContent += `<Cell><Data ss:Type="String">${String(cell).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</Data></Cell>\n`;
+                });
+                xmlContent += '</Row>\n';
+            });
+            
+            xmlContent += '</Table>\n';
+            xmlContent += '</Worksheet>\n';
+            xmlContent += '</Workbook>\n';
+            
+            const blob = new Blob([xmlContent], { type: 'application/vnd.ms-excel' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `주문목록_${new Date().toISOString().slice(0, 10)}.xls`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            safeAlert('Excel 파일이 다운로드되었습니다.');
+        }
+
+        function filterAdminOrders() {
+            const searchTerm = document.getElementById('adminOrderSearch').value.toLowerCase();
+            const resultDiv = document.getElementById('adminSearchResult');
+            
+            if (!searchTerm) {
+                resultDiv.classList.add('hidden');
+                renderAdminOrders();
+                return;
+            }
+
+            const filteredOrders = orders.filter(order => {
+                const customer = customers.find(c => c.id === order.customerId);
+                return order.customerName.toLowerCase().includes(searchTerm) ||
+                       (customer && customer.nickname.toLowerCase().includes(searchTerm)) ||
+                       order.productName.toLowerCase().includes(searchTerm) ||
+                       order.color.toLowerCase().includes(searchTerm) ||
+                       order.size.toLowerCase().includes(searchTerm);
+            });
+
+            resultDiv.textContent = `검색 결과: ${filteredOrders.length}건`;
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 주문 수량 변경 시 배송비 재계산 로직 수정
+        function updateOrderQuantity(orderId, quantity) {
+            const order = orders.find(o => o.id == orderId);
+            const confirmedOrder = confirmedOrders.find(o => o.id == orderId);
+            
+            if (order) {
+                order.quantity = parseInt(quantity);
+                
+                // 같은 그룹의 주문들 찾아서 총액 재계산 후 배송비 업데이트
+                if (order.orderGroupId) {
+                    const groupOrders = orders.filter(o => o.orderGroupId === order.orderGroupId);
+                    const totalAmount = groupOrders.reduce((sum, o) => sum + (o.price * o.quantity), 0);
+                    const newShippingFee = calculateShippingFee(order.customerId, totalAmount);
+                    
+                    // 모든 그룹 주문의 배송비를 0으로 초기화한 후, 첫 번째에만 배송비 적용
+                    groupOrders.forEach((o, index) => {
+                        if (index === 0) {
+                            o.shippingFee = newShippingFee;
+                        } else {
+                            o.shippingFee = 0;
+                        }
+                    });
+                } else {
+                    // 개별 주문인 경우
+                    order.shippingFee = calculateShippingFee(order.customerId, order.price * parseInt(quantity));
+                }
+            }
+            
+            if (confirmedOrder) {
+                confirmedOrder.quantity = parseInt(quantity);
+                
+                // 같은 로직을 confirmedOrder에도 적용
+                if (confirmedOrder.orderGroupId) {
+                    const groupOrders = confirmedOrders.filter(o => o.orderGroupId === confirmedOrder.orderGroupId);
+                    const totalAmount = groupOrders.reduce((sum, o) => sum + (o.price * o.quantity), 0);
+                    const newShippingFee = calculateShippingFee(confirmedOrder.customerId, totalAmount);
+                    
+                    groupOrders.forEach((o, index) => {
+                        if (index === 0) {
+                            o.shippingFee = newShippingFee;
+                        } else {
+                            o.shippingFee = 0;
+                        }
+                    });
+                } else {
+                    confirmedOrder.shippingFee = calculateShippingFee(confirmedOrder.customerId, confirmedOrder.price * parseInt(quantity));
+                }
+            }
+            
+            saveData();
+            renderAdminOrders(); // 테이블 새로고침
+        }
+
+        function updateOrderStatus(orderId, status) {
+            const order = orders.find(o => o.id == orderId);
+            const confirmedOrder = confirmedOrders.find(o => o.id == orderId);
+            if (order) order.status = status;
+            if (confirmedOrder) confirmedOrder.status = status;
+            saveData();
+        }
+
+        function updateShipDate(orderId, date) {
+            const order = orders.find(o => o.id == orderId);
+            const confirmedOrder = confirmedOrders.find(o => o.id == orderId);
+            if (order) order.shipDate = date;
+            if (confirmedOrder) confirmedOrder.shipDate = date;
+            saveData();
+        }
+
+        function updateOrderNotes(orderId, notes) {
+            const order = orders.find(o => o.id == orderId);
+            const confirmedOrder = confirmedOrders.find(o => o.id == orderId);
+            if (order) order.notes = notes;
+            if (confirmedOrder) confirmedOrder.notes = notes;
+            saveData();
+        }
+
+        function manualPaymentComplete(orderId) {
+            updateOrderStatus(orderId, 'paid');
+            renderAdminOrders();
+            safeAlert('결제 완료 처리되었습니다.');
+        }
+
+        function renderInventory() {
+            const container = document.getElementById('inventoryGrid');
+            container.innerHTML = '';
+
+            inventory.forEach(item => {
+                const profitMargin = ((item.price - item.cost) / item.price * 100).toFixed(1);
+                const card = document.createElement('div');
+                card.className = 'card' + (item.stock < 10 ? ' low-stock' : '');
+                
+                card.innerHTML = `
+                    <h4>${item.name} - ${item.color} / ${item.size}</h4>
+                    <p><strong>재고:</strong> ${item.stock}개</p>
+                    <p><strong>원가:</strong> ${item.cost.toLocaleString()}원</p>
+                    <p><strong>판매가:</strong> ${item.price.toLocaleString()}원</p>
+                    <p><strong>수익률:</strong> ${profitMargin}%</p>
+                    ${item.stock < 10 ? '<p style="color: #dc3545; font-weight: bold;">⚠️ 재고 부족!</p>' : ''}
+                    <div class="mt-10">
+                        <button class="btn btn-warning" onclick="editInventoryItem(${item.id})" style="margin: 2px;">수정</button>
+                        <button class="btn btn-danger" onclick="deleteInventoryItem(${item.id})" style="margin: 2px;">삭제</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function renderCustomers() {
+            const container = document.getElementById('customersGrid');
+            container.innerHTML = '';
+
+            customers.forEach(customer => {
+                const customerOrders = orders.filter(o => o.customerId === customer.id);
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                card.innerHTML = `
+                    <h4>${customer.name} (${customer.nickname})</h4>
+                    <p><strong>전화번호:</strong> ${customer.phone}</p>
+                    <p><strong>주소:</strong> ${customer.address || '미입력'}</p>
+                    <p><strong>요청사항:</strong> ${customer.request || '없음'}</p>
+                    <p><strong>주문 수:</strong> ${customerOrders.length}건</p>
+                    <div class="mt-10">
+                        <button class="btn btn-warning" onclick="editCustomer(${customer.id})" style="margin: 2px;">수정</button>
+                        <button class="btn btn-danger" onclick="deleteCustomer(${customer.id})" style="margin: 2px;">삭제</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function renderShippingSettings() {
+            document.getElementById('defaultShippingFee').value = shippingSettings.defaultFee;
+            document.getElementById('freeShippingThreshold').value = shippingSettings.freeThreshold;
+            
+            const container = document.getElementById('customerShippingList');
+            container.innerHTML = '';
+            
+            Object.keys(shippingSettings.customerSettings).forEach(customerId => {
+                const customer = customers.find(c => c.id == customerId);
+                const setting = shippingSettings.customerSettings[customerId];
+                
+                if (customer) {
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    
+                    let settingText = '';
+                    if (setting.type === 'free') {
+                        settingText = '무료배송';
+                    } else if (setting.type === 'custom') {
+                        settingText = `사용자 지정: ${setting.fee.toLocaleString()}원`;
+                    }
+                    
+                    div.innerHTML = `
+                        <h4>${customer.name} (${customer.nickname})</h4>
+                        <p><strong>배송비 설정:</strong> ${settingText}</p>
+                        <button class="btn btn-danger" onclick="removeCustomerShipping(${customerId})">설정 삭제</button>
+                    `;
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        function updateShippingSettings() {
+            shippingSettings.defaultFee = parseInt(document.getElementById('defaultShippingFee').value) || 0;
+            shippingSettings.freeThreshold = parseInt(document.getElementById('freeShippingThreshold').value) || 0;
+            saveData();
+        }
+
+        function renderPaymentSettings() {
+            document.getElementById('bankName').value = paymentInfo.bankName;
+            document.getElementById('accountNumber').value = paymentInfo.accountNumber;
+            document.getElementById('accountHolder').value = paymentInfo.accountHolder;
+            document.getElementById('paymentMessage').value = paymentInfo.paymentMessage;
+            
+            updatePaymentPreview();
+        }
+
+        function updatePaymentInfo() {
+            paymentInfo.bankName = document.getElementById('bankName').value;
+            paymentInfo.accountNumber = document.getElementById('accountNumber').value;
+            paymentInfo.accountHolder = document.getElementById('accountHolder').value;
+            paymentInfo.paymentMessage = document.getElementById('paymentMessage').value;
+            
+            updatePaymentPreview();
+            saveData();
+        }
+
+        function updatePaymentPreview() {
+            const preview = document.getElementById('paymentPreview');
+            preview.innerHTML = `
+                <p>은행: ${paymentInfo.bankName}</p>
+                <p>계좌번호: ${paymentInfo.accountNumber}</p>
+                <p>예금주: ${paymentInfo.accountHolder}</p>
+                <p style="color: red; font-weight: bold;">${paymentInfo.paymentMessage}</p>
+            `;
+        }
+
+        // 삭제 관련 전역 변수
+        let currentDeleteAction = null;
+
+        // 삭제 함수들 - 커스텀 확인 모달 사용
+        function deleteInventoryItem(itemId) {
+            const item = inventory.find(i => i.id === itemId);
+            if (!item) {
+                safeAlert('상품을 찾을 수 없습니다.');
+                return;
+            }
+            
+            currentDeleteAction = {
+                type: 'inventory',
+                id: itemId,
+                name: `${item.name} - ${item.color} / ${item.size}`
+            };
+            
+            document.getElementById('deleteConfirmMessage').textContent = 
+                `"${currentDeleteAction.name}" 상품을 정말 삭제하시겠습니까?`;
+            showModal('deleteConfirmModal');
+        }
+
+        function deleteCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) {
+                safeAlert('고객을 찾을 수 없습니다.');
+                return;
+            }
+            
+            currentDeleteAction = {
+                type: 'customer',
+                id: customerId,
+                name: `${customer.name} (${customer.nickname})`
+            };
+            
+            document.getElementById('deleteConfirmMessage').textContent = 
+                `"${currentDeleteAction.name}" 고객을 정말 삭제하시겠습니까?`;
+            showModal('deleteConfirmModal');
+        }
+
+        function removeCustomerShipping(customerId) {
+            const customer = customers.find(c => c.id == customerId);
+            if (!customer) {
+                safeAlert('고객을 찾을 수 없습니다.');
+                return;
+            }
+            
+            currentDeleteAction = {
+                type: 'shipping',
+                id: customerId,
+                name: `${customer.name} (${customer.nickname})`
+            };
+            
+            document.getElementById('deleteConfirmMessage').textContent = 
+                `"${currentDeleteAction.name}" 고객의 배송비 설정을 정말 삭제하시겠습니까?`;
+            showModal('deleteConfirmModal');
+        }
+
+        function deleteOrder(orderId) {
+            const order = orders.find(o => o.id == orderId);
+            if (!order) {
+                safeAlert('주문을 찾을 수 없습니다.');
+                return;
+            }
+            
+            currentDeleteAction = {
+                type: 'order',
+                id: orderId,
+                name: `${order.customerName}의 ${order.productName} 주문`
+            };
+            
+            document.getElementById('deleteConfirmMessage').textContent = 
+                `"${currentDeleteAction.name}"을 정말 삭제하시겠습니까?`;
+            showModal('deleteConfirmModal');
+        }
+
+        function confirmDelete() {
+            if (!currentDeleteAction) {
+                safeAlert('삭제할 항목을 찾을 수 없습니다.');
+                closeModal('deleteConfirmModal');
+                return;
+            }
+            
+            switch (currentDeleteAction.type) {
+                case 'inventory':
+                    inventory = inventory.filter(item => item.id !== currentDeleteAction.id);
+                    renderInventory();
+                    safeAlert('상품이 삭제되었습니다.');
+                    break;
+                    
+                case 'customer':
+                    customers = customers.filter(c => c.id !== currentDeleteAction.id);
+                    renderCustomers();
+                    safeAlert('고객이 삭제되었습니다.');
+                    break;
+                    
+                case 'shipping':
+                    delete shippingSettings.customerSettings[currentDeleteAction.id];
+                    renderShippingSettings();
+                    safeAlert('배송비 설정이 삭제되었습니다.');
+                    break;
+                    
+                case 'order':
+                    orders = orders.filter(o => o.id != currentDeleteAction.id);
+                    confirmedOrders = confirmedOrders.filter(o => o.id != currentDeleteAction.id);
+                    renderAdminOrders();
+                    safeAlert('주문이 삭제되었습니다.');
+                    break;
+            }
+            
+            saveData();
+            currentDeleteAction = null;
+            closeModal('deleteConfirmModal');
+        }
+
+        // 모달 관련 함수들
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+            if (modalId === 'adminOrderModal') {
+                updateOrderProductSelect();
+            } else if (modalId === 'customerShippingModal') {
+                updateCustomerShippingSelect();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function closeModalOnBackground(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+
+        function updateOrderProductSelect() {
+            const select = document.getElementById('newOrderProduct');
+            select.innerHTML = '<option value="">상품 선택</option>';
+            
+            const uniqueProducts = [...new Set(inventory.map(item => item.name))];
+            uniqueProducts.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+
+        function updateOrderProductOptions() {
+            const productName = document.getElementById('newOrderProduct').value;
+            const colorSelect = document.getElementById('newOrderColor');
+            const sizeSelect = document.getElementById('newOrderSize');
+
+            const colors = [...new Set(inventory.filter(item => item.name === productName).map(item => item.color))];
+            colorSelect.innerHTML = '<option value="">색상 선택</option>';
+            colors.forEach(color => {
+                const option = document.createElement('option');
+                option.value = color;
+                option.textContent = color;
+                colorSelect.appendChild(option);
+            });
+
+            sizeSelect.innerHTML = '<option value="">사이즈 선택</option>';
+        }
+
+        function updateCustomerShippingSelect() {
+            const select = document.getElementById('shippingCustomerSelect');
+            select.innerHTML = '<option value="">고객 선택</option>';
+            
+            customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = `${customer.name} (${customer.nickname})`;
+                select.appendChild(option);
+            });
+        }
+
+        function toggleCustomFee() {
+            const shippingType = document.getElementById('shippingType').value;
+            const customFeeGroup = document.getElementById('customFeeGroup');
+            
+            if (shippingType === 'custom') {
+                customFeeGroup.classList.remove('hidden');
+            } else {
+                customFeeGroup.classList.add('hidden');
+            }
+        }
+
+        function addCustomerShipping() {
+            const customerId = document.getElementById('shippingCustomerSelect').value;
+            const shippingType = document.getElementById('shippingType').value;
+            const customFee = parseInt(document.getElementById('customShippingFee').value) || 0;
+            
+            if (!customerId) {
+                safeAlert('고객을 선택해주세요.');
+                return;
+            }
+            
+            if (shippingType === 'default') {
+                delete shippingSettings.customerSettings[customerId];
+            } else {
+                shippingSettings.customerSettings[customerId] = {
+                    type: shippingType,
+                    fee: shippingType === 'custom' ? customFee : 0
+                };
+            }
+            
+            saveData();
+            renderShippingSettings();
+            closeModal('customerShippingModal');
+            safeAlert('배송비 설정이 완료되었습니다.');
+        }
+
+        document.getElementById('newOrderColor').addEventListener('change', function() {
+            const productName = document.getElementById('newOrderProduct').value;
+            const color = this.value;
+            const sizeSelect = document.getElementById('newOrderSize');
+
+            const sizes = inventory.filter(item => item.name === productName && item.color === color).map(item => item.size);
+            sizeSelect.innerHTML = '<option value="">사이즈 선택</option>';
+            sizes.forEach(size => {
+                const option = document.createElement('option');
+                option.value = size;
+                option.textContent = size;
+                sizeSelect.appendChild(option);
+            });
+        });
+
+        function addAdminOrder() {
+            const customerName = document.getElementById('newOrderCustomer').value.trim();
+            const productName = document.getElementById('newOrderProduct').value;
+            const color = document.getElementById('newOrderColor').value;
+            const size = document.getElementById('newOrderSize').value;
+            const quantity = parseInt(document.getElementById('newOrderQuantity').value);
+            const notes = document.getElementById('newOrderNotes').value.trim();
+
+            if (!customerName || !productName || !color || !size || !quantity) {
+                safeAlert('모든 필드를 입력해주세요.');
+                return;
+            }
+
+            let customer = customers.find(c => c.name === customerName || c.nickname === customerName);
+            if (!customer) {
+                customer = {
+                    id: customers.length + 1,
+                    name: customerName,
+                    nickname: customerName,
+                    phone: '',
+                    address: '',
+                    request: ''
+                };
+                customers.push(customer);
+            }
+
+            const inventoryItem = inventory.find(item => 
+                item.name === productName && item.color === color && item.size === size
+            );
+
+            if (!inventoryItem) {
+                safeAlert('해당 상품을 찾을 수 없습니다.');
+                return;
+            }
+
+            const order = {
+                id: Date.now() + Math.random(),
+                orderGroupId: Date.now() + Math.random(), // 단일 주문이므로 고유한 그룹 ID
+                customerId: customer.id,
+                customerName: customerName,
+                productName: productName,
+                color: color,
+                size: size,
+                quantity: quantity,
+                price: inventoryItem.price,
+                shippingFee: calculateShippingFee(customer.id, inventoryItem.price * quantity),
+                status: 'paid', // 관리자가 추가하는 주문은 기본적으로 결제완료
+                notes: notes,
+                orderTime: new Date().toISOString(),
+                shipDate: ''
+            };
+
+            orders.push(order);
+            confirmedOrders.push(order);
+            saveData();
+            closeModal('adminOrderModal');
+            renderAdminOrders();
+            safeAlert('주문이 추가되었습니다.');
+        }
+
+        function addInventoryItem() {
+            const name = document.getElementById('newInventoryName').value.trim();
+            const color = document.getElementById('newInventoryColor').value.trim();
+            const size = document.getElementById('newInventorySize').value.trim();
+            const stock = parseInt(document.getElementById('newInventoryStock').value);
+            const cost = parseInt(document.getElementById('newInventoryCost').value);
+            const price = parseInt(document.getElementById('newInventoryPrice').value);
+
+            if (!name || !color || !size || isNaN(stock) || isNaN(cost) || isNaN(price)) {
+                safeAlert('모든 필드를 올바르게 입력해주세요.');
+                return;
+            }
+
+            const item = {
+                id: inventory.length + 1,
+                name: name,
+                color: color,
+                size: size,
+                stock: stock,
+                cost: cost,
+                price: price
+            };
+
+            inventory.push(item);
+            saveData();
+            closeModal('inventoryModal');
+            renderInventory();
+            safeAlert('상품이 추가되었습니다.');
+        }
+
+        function addCustomer() {
+            const name = document.getElementById('newCustomerName').value.trim();
+            const nickname = document.getElementById('newCustomerNickname').value.trim();
+            const phone = document.getElementById('newCustomerPhone').value.trim();
+            const address = document.getElementById('newCustomerAddress').value.trim();
+            const request = document.getElementById('newCustomerRequest').value.trim();
+
+            if (!name || !nickname) {
+                safeAlert('고객명과 닉네임은 필수입니다.');
+                return;
+            }
+
+            const customer = {
+                id: customers.length + 1,
+                name: name,
+                nickname: nickname,
+                phone: phone,
+                address: address,
+                request: request
+            };
+
+            customers.push(customer);
+            saveData();
+            closeModal('customerModal');
+            renderCustomers();
+            safeAlert('고객이 추가되었습니다.');
+        }
+
+        // 재고 수정을 위한 전역 변수
+        let currentEditingInventoryId = null;
+        let currentEditingCustomerId = null;
+
+        function editInventoryItem(itemId) {
+            const item = inventory.find(i => i.id === itemId);
+            if (!item) {
+                safeAlert('상품을 찾을 수 없습니다.');
+                return;
+            }
+            
+            currentEditingInventoryId = itemId;
+            document.getElementById('editInventoryName').value = item.name;
+            document.getElementById('editInventoryColor').value = item.color;
+            document.getElementById('editInventorySize').value = item.size;
+            document.getElementById('editInventoryStock').value = item.stock;
+            document.getElementById('editInventoryCost').value = item.cost;
+            document.getElementById('editInventoryPrice').value = item.price;
+            
+            showModal('editInventoryModal');
+        }
+
+        function updateInventoryItem() {
+            if (!currentEditingInventoryId) {
+                safeAlert('오류: 수정할 상품을 찾을 수 없습니다.');
+                return;
+            }
+            
+            const name = document.getElementById('editInventoryName').value.trim();
+            const color = document.getElementById('editInventoryColor').value.trim();
+            const size = document.getElementById('editInventorySize').value.trim();
+            const stock = parseInt(document.getElementById('editInventoryStock').value);
+            const cost = parseInt(document.getElementById('editInventoryCost').value);
+            const price = parseInt(document.getElementById('editInventoryPrice').value);
+
+            if (!name || !color || !size || isNaN(stock) || isNaN(cost) || isNaN(price)) {
+                safeAlert('모든 필드를 올바르게 입력해주세요.');
+                return;
+            }
+
+            const item = inventory.find(i => i.id === currentEditingInventoryId);
+            if (item) {
+                item.name = name;
+                item.color = color;
+                item.size = size;
+                item.stock = stock;
+                item.cost = cost;
+                item.price = price;
+                
+                saveData();
+                closeModal('editInventoryModal');
+                renderInventory();
+                safeAlert('상품이 수정되었습니다.');
+            }
+            
+            currentEditingInventoryId = null;
+        }
+
+        function editCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) {
+                safeAlert('고객을 찾을 수 없습니다.');
+                return;
+            }
+            
+            currentEditingCustomerId = customerId;
+            document.getElementById('editCustomerName').value = customer.name;
+            document.getElementById('editCustomerNickname').value = customer.nickname;
+            document.getElementById('editCustomerPhone').value = customer.phone;
+            document.getElementById('editCustomerAddress').value = customer.address;
+            document.getElementById('editCustomerRequest').value = customer.request;
+            
+            showModal('editCustomerModal');
+        }
+
+        function updateCustomer() {
+            if (!currentEditingCustomerId) {
+                safeAlert('오류: 수정할 고객을 찾을 수 없습니다.');
+                return;
+            }
+            
+            const name = document.getElementById('editCustomerName').value.trim();
+            const nickname = document.getElementById('editCustomerNickname').value.trim();
+            const phone = document.getElementById('editCustomerPhone').value.trim();
+            const address = document.getElementById('editCustomerAddress').value.trim();
+            const request = document.getElementById('editCustomerRequest').value.trim();
+
+            if (!name || !nickname) {
+                safeAlert('고객명과 닉네임은 필수입니다.');
+                return;
+            }
+
+            const customer = customers.find(c => c.id === currentEditingCustomerId);
+            if (customer) {
+                customer.name = name;
+                customer.nickname = nickname;
+                customer.phone = phone;
+                customer.address = address;
+                customer.request = request;
+                
+                saveData();
+                closeModal('editCustomerModal');
+                renderCustomers();
+                safeAlert('고객 정보가 수정되었습니다.');
+            }
+            
+            currentEditingCustomerId = null;
+        }
+
+        // 초기화
+        window.onload = function() {
+            loadData();
+            updateLiveStatus();
+        };
+
+        // 장바구니 타이머 업데이트
+        setInterval(() => {
+            if (currentUser && currentUser.mode === 'customer') {
+                renderCart();
+            }
+        }, 1000);
+    </script>
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBH9CceRHILMOSBAeyw28ipJuh2uVieJUU",
+    authDomain: "live-shopping-1f8ae.firebaseapp.com",
+    projectId: "live-shopping-1f8ae",
+    storageBucket: "live-shopping-1f8ae.firebasestorage.app",
+    messagingSenderId: "1008548338881",
+    appId: "1:1008548338881:web:23d936440540f98af90840"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+console.log('Firebase 연결됨');
+</script>
+</body>
+</html>
